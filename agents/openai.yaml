@@ -1,0 +1,7 @@
+interface:
+  display_name: "PPT Creator"
+  short_description: "生成零售金融会议风格 PPT"
+  brand_color: "#C00000"
+  default_prompt: "Use $ppt-creator to turn these source files into a red-and-white Chinese retail banking business review PowerPoint."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,5 @@
+.DS_Store
+
+# Proprietary business reference materials — do not publish
+assets/reference-ppts/
+examples/retail_assessment_methods/

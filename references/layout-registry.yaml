@@ -1,0 +1,464 @@
+# Retail Business Review PPT Layout Registry
+# Source references:
+# - 零售条线会议材料（财私发分行）.pptx
+# - 2026年旺季零售金融板块经营点评与下阶段工作部署.pptx
+# - 4月零售条线会议材料-零售客户拓客经营汇报.pptx
+# Purpose: layout selection rules and slot definitions for AI-driven PPTX generation.
+# Note: several layouts are consolidated families. Pick the right `variant` (or `marker`)
+#       and load the matching `### variant:` skeleton from layouts.md.
+
+version: 2
+deck_profile:
+  name: retail-business-review
+  language: zh-CN
+  canvas:
+    aspect_ratio: "16:9"
+    width_px: 1280
+    height_px: 720
+  source_deck:
+    slide_count: 157
+    source_files:
+      - name: "零售条线会议材料（财私发分行）.pptx"
+        slide_count: 66
+      - name: "2026年旺季零售金融板块经营点评与下阶段工作部署.pptx"
+        slide_count: 49
+      - name: "4月零售条线会议材料-零售客户拓客经营汇报.pptx"
+        slide_count: 42
+    observed_sections:
+      - "2025年及2026年旺季业务回顾"
+      - "旺季高质量发展专项完成情况"
+      - "下阶段工作部署"
+      - "附件：高质量发展专项荣誉榜"
+      - "零售业务经营导向和研判"
+      - "分行零售业务发展分析"
+      - "零售客户综合经营思路"
+      - "后续工作建议"
+  visual_style:
+    background: "#FFFFFF"
+    primary: "#C00000"
+    accent_red: "#D71920"
+    accent_blue: "#00A6D6"
+    text: "#111111"
+    muted_text: "#666666"
+    table_header: "#C00000"
+    table_grid: "#808080"
+    positive_bar: "#C00000"
+    comparison_bar: "#00A6D6"
+    gray_bar: "#8C8C8C"
+  typography:
+    title_font: "微软雅黑"
+    body_font: "微软雅黑"
+    title_size_pt: 24
+    section_title_size_pt: 20
+    body_size_pt: 14
+    table_size_pt: 11
+  recurring_chrome:
+    logo_position: top_right
+    logo_slot: logo
+    title_position: top_left
+    default_title_box_px: [64, 28, 900, 54]
+    footer_note_position: bottom_left
+
+layouts:
+  - id: cover
+    name: 封面页（多变体）
+    source_slides: [1]
+    source_examples:
+      - "2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p1"
+      - "4月零售条线会议材料-零售客户拓客经营汇报.pptx:p1"
+    when: "整份材料第一页，按风格选 variant：经营例会/经营回顾/部署主题用 red-ribbon；管理层经营点评、战略部署用 photo-split（左图右题）；宣导、动员、综合经营思路汇报用 red-gold（红金主视觉）。"
+    position: first
+    max_per_deck: 1
+    slots:
+      - {name: variant, type: enum, required: true, values: [red-ribbon, photo-split, red-gold], description: "封面样式"}
+      - {name: logo, type: image, required: false, description: "品牌标识（red-ribbon/red-gold）"}
+      - {name: title, type: text, required: true, description: "主标题，可两行"}
+      - {name: subtitle, type: text, required: false, description: "副标题或材料类型（red-ribbon）"}
+      - {name: date, type: text, required: true, description: "年月"}
+      - {name: department, type: text, required: false, description: "发文部门（photo-split/red-gold）"}
+      - {name: background_pattern, type: image, required: false, description: "浅灰地图/网格/底纹（red-ribbon）"}
+      - {name: red_wave, type: image, required: false, description: "底部红色波浪装饰（red-ribbon）"}
+      - {name: background_photo, type: image, required: false, description: "左侧建筑/城市/网点照片（photo-split）"}
+      - {name: decorative_shapes, type: shape_group, required: false, description: "半透明红/金斜切色块（photo-split）"}
+      - {name: anniversary_mark, type: image, required: false, description: "周年标识（red-gold）"}
+      - {name: hero_visual, type: image, required: false, description: "城市剪影/周年数字/红金主视觉（red-gold）"}
+
+  - id: agenda
+    name: 目录页（多变体）
+    source_slides: [2, 11, 23, 51]
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p2"]
+    when: "目录页或章节切换页，按风格选 variant：常规材料用 highlight（当前章节红色、其余深灰）；更正式/宣导型用 brand-block（左侧红色“目录”品牌块 + 编号章节、子主题）。"
+    max_consecutive: 1
+    slots:
+      - {name: variant, type: enum, required: true, values: [highlight, brand-block], description: "目录样式"}
+      - {name: logo, type: image, required: true}
+      - {name: title_cn, type: text, required: true, default: "目录"}
+      - {name: title_en, type: text, required: false, default: "CONTENTS"}
+      - {name: items, type: list, required: true, description: "章节列表，含 number/title/is_current(/subitems for brand-block)"}
+
+  - id: section-divider-redline
+    name: 红线章节分隔页
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p3", "4月零售条线会议材料-零售客户拓客经营汇报.pptx:p35"]
+    when: "章节开头或阶段切换。中央大标题，下方红色横线，底部列出本章要点。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: section_title, type: text, required: true}
+      - {name: section_number, type: text, required: false}
+      - {name: agenda_items, type: list, required: true, min_items: 2, max_items: 6}
+
+  - id: kpi-chart-row
+    name: 指标回顾-并列图表（多变体）
+    source_slides: [3, 4, 5, 6, 15, 16, 17, 20, 22]
+    when: "经营回顾的并列图表页，按强调点选 variant：chart-row 用于年度规模/客户/创利/同业对标等2-4个并列趋势图；metric-band 用于单专项复盘，顶部要点 + 中部红色主题条 + 底部2-4个小图。"
+    slots:
+      - {name: variant, type: enum, required: true, values: [chart-row, metric-band], description: "图表排布样式"}
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: summary_bullets, type: list, required: true, max_items: 5}
+      - {name: charts, type: chart_list, required: false, min_items: 2, max_items: 4, description: "chart-row 变体使用"}
+      - {name: metric_cards, type: metric_chart_list, required: false, min_items: 2, max_items: 4, description: "metric-band 变体使用"}
+      - {name: band_title, type: text, required: false, description: "metric-band 中部红色结论条"}
+      - {name: unit_note, type: text, required: false}
+      - {name: note, type: text, required: false}
+
+  - id: kpi-progress-bars
+    name: 指标完成率横条
+    source_slides: [7]
+    when: "展示旺季任务、完成率、实现额等横向完成情况，重点标出达标/未达标。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: summary_bullets, type: list, required: true, max_items: 3}
+      - {name: metrics, type: metric_list, required: true, description: "每项含 label/target/actual/rate/status"}
+      - {name: note, type: text, required: false}
+
+  - id: trend-peer-benchmark
+    name: 趋势加同业对标
+    source_examples: ["2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p5", "2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p6"]
+    when: "左侧展示本行业务趋势/增长结构，右侧或下方展示同业对标表。适合规模、贷款、金融资产等指标的内外部对比。"
+    slots:
+      - {name: title_prefix, type: text, required: true, description: "如 财富管理、零售贷款"}
+      - {name: title_suffix, type: text, required: true, description: "如 发展趋势及同业对标"}
+      - {name: trend_charts, type: chart_list, required: true, min_items: 1, max_items: 3}
+      - {name: benchmark_table, type: table, required: true}
+      - {name: insight, type: text, required: true}
+      - {name: unit_note, type: text, required: false}
+
+  - id: financial-waterfall
+    name: 利润瀑布/归因页
+    source_examples: ["2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p4"]
+    when: "解释营收、财务成本、风险成本到利润的拆解或同比变化。适合利润归因、成本归因、贡献桥。"
+    slots:
+      - {name: title_prefix, type: text, required: true}
+      - {name: title_suffix, type: text, required: true}
+      - {name: waterfall_items, type: list, required: true, description: "每项含 label/value/type(start|increase|decrease|total)"}
+      - {name: insight, type: text, required: true}
+      - {name: note, type: text, required: false}
+
+  - id: metric-card-matrix
+    name: 客户指标卡矩阵
+    source_examples: ["2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p7"]
+    when: "展示两期或两组客户核心经营指标，每项含完成率、年新增、同比多增/少增。"
+    slots:
+      - {name: title_prefix, type: text, required: true}
+      - {name: title_suffix, type: text, required: true}
+      - {name: intro, type: text, required: true}
+      - {name: left_group_title, type: text, required: true}
+      - {name: right_group_title, type: text, required: true}
+      - {name: metric_cards, type: list, required: true, min_items: 4, max_items: 8}
+
+  - id: text-chart-split
+    name: 左文右图
+    source_slides: [10, 18, 29]
+    when: "左侧解释策略、结论或对接机制，右侧放单个图表或对标图。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: lead, type: text, required: false}
+      - {name: left_bullets, type: list, required: true, max_items: 5}
+      - {name: chart, type: chart, required: true}
+      - {name: note, type: text, required: false}
+
+  - id: table-with-chart-note
+    name: 表格加趋势图说明
+    source_slides: [8, 9, 19, 21]
+    when: "需要在一页内同时放产品结构表、占比/同比、右侧或上方图表说明。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: headline, type: text, required: true, description: "一到两句核心发现"}
+      - {name: table, type: table, required: true, description: "3-12行，3-7列"}
+      - {name: chart, type: chart, required: false}
+      - {name: callouts, type: list, required: false, max_items: 3}
+      - {name: note, type: text, required: false}
+
+  - id: full-table
+    name: 大表格页
+    source_slides: [13, 14, 24, 33, 45, 46, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65]
+    when: "以表格为主体。适合排名、考核规则、任务分配、人员配置、指标明细。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: subtitle, type: text, required: false}
+      - {name: table, type: table, required: true}
+      - {name: highlights, type: list, required: false, description: "需要标红的行/列/单元格规则"}
+      - {name: note, type: text, required: false}
+
+  - id: table-analysis-split
+    name: 左表右解读（多变体）
+    source_slides: [26, 27, 48]
+    source_examples: ["2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p19"]
+    when: "左侧大表/数据矩阵 + 右侧解读，按对象选 variant：generic 用于一般经营洞察、问题判断和策略；branch-diagnostic 用于按机构/分行的财富管理与零售贷款多维诊断，对比同类型/全行平均并给出优势短板建议。"
+    slots:
+      - {name: variant, type: enum, required: true, values: [generic, branch-diagnostic], description: "解读样式"}
+      - {name: logo, type: image, required: false, description: "generic 变体"}
+      - {name: title, type: text, required: false, description: "generic 变体页标题"}
+      - {name: branch_name, type: text, required: false, description: "branch-diagnostic 变体机构名"}
+      - {name: title_suffix, type: text, required: false, default: "经营分析", description: "branch-diagnostic 变体"}
+      - {name: table, type: table, required: true, description: "左侧表 / 诊断矩阵"}
+      - {name: insight_title, type: text, required: false, description: "generic 红色结论标题"}
+      - {name: insight_blocks, type: list, required: false, min_items: 2, max_items: 4, description: "generic 解读块"}
+      - {name: strengths, type: list, required: false, description: "branch-diagnostic"}
+      - {name: weaknesses, type: list, required: false, description: "branch-diagnostic"}
+      - {name: recommendations, type: list, required: false, description: "branch-diagnostic"}
+      - {name: note, type: text, required: false}
+
+  - id: target-allocation-table
+    name: 目标分配表
+    source_slides: [28]
+    when: "下达季度/年度目标，左侧讲目标逻辑，右侧或中部放机构任务分配表。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: target_number, type: text, required: true}
+      - {name: target_unit, type: text, required: true}
+      - {name: rule_text, type: text, required: true}
+      - {name: allocation_table, type: table, required: true}
+      - {name: special_note, type: text, required: false}
+
+  - id: dual-model-table
+    name: 双栏模型表格页
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p31"]
+    when: "同页展示一个模型表格和一个经营体系/分类说明，如4A模型+三环经营体系。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: top_bullets, type: list, required: true, max_items: 3}
+      - {name: left_title, type: text, required: true}
+      - {name: left_table, type: table, required: true}
+      - {name: right_title, type: text, required: true}
+      - {name: right_blocks, type: list, required: true, min_items: 3, max_items: 4}
+      - {name: note, type: text, required: false}
+
+  - id: strategy-cards
+    name: 并列策略卡（多变体）
+    source_slides: [30, 31, 32, 40, 41, 47, 49, 50]
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p12"]
+    when: "一组并列的“编号/字母/图标 + 标题 + 说明”卡片，按数量与标记选 marker：3-4个策略方向用 number(quadrants)；5条A-E路径用 letter(five-cards)；考核/资源/宣传等3类支撑用 pillar(pillars)；3-5个创利/增长因子用 factor-cards；3-4项培训/科技/合规等重点工作用 icon(icon-roadmap)。"
+    slots:
+      - {name: marker, type: enum, required: true, values: [number, letter, pillar, factor-cards, icon], description: "卡片标记/排布样式"}
+      - {name: logo, type: image, required: false}
+      - {name: title, type: text, required: false, description: "页标题（number/letter/pillar/icon）"}
+      - {name: title_prefix, type: text, required: false, description: "factor-cards 用"}
+      - {name: title_suffix, type: text, required: false, description: "factor-cards 用"}
+      - {name: lead, type: text, required: false, description: "开场陈述"}
+      - {name: top_findings, type: list, required: false, max_items: 3, description: "letter 变体红色要点"}
+      - {name: center_claim, type: text, required: false, description: "number 变体中心结论"}
+      - {name: cards, type: list, required: true, min_items: 3, max_items: 6, description: "卡片项；字段随 marker：{number|letter|icon, title, body}"}
+
+  - id: resource-rules
+    name: 资源奖励规则页
+    source_slides: [25, 37, 38, 44]
+    when: "说明奖励资源、参与条件、买单规则、分配机制。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: total_resource, type: text, required: false}
+      - {name: condition_blocks, type: list, required: true, min_items: 2, max_items: 4}
+      - {name: reward_table, type: table, required: false}
+      - {name: note, type: text, required: false}
+
+  - id: campaign-step-line
+    name: 阶梯式活动规则
+    source_slides: [42, 43]
+    when: "展示线上/线下活动的多段规则，如提升有礼、配置有礼、留存有礼。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: headline_badge, type: text, required: false}
+      - {name: steps, type: list, required: true, min_items: 2, max_items: 3}
+      - {name: note, type: text, required: false}
+
+  - id: financial-model-flow
+    name: 财务模型公式拆解
+    source_examples: ["2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p13", "2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p15"]
+    when: "展示利润公式、收入/成本/风险成本构成、核心因素与各项特征。适合业务财务模型说明。"
+    slots:
+      - {name: title_prefix, type: text, required: true}
+      - {name: title_suffix, type: text, required: true}
+      - {name: main_formula, type: formula, required: true}
+      - {name: component_blocks, type: list, required: true, min_items: 3, max_items: 7}
+      - {name: feature_notes, type: list, required: true, min_items: 3, max_items: 8}
+      - {name: highlight_rule, type: text, required: false, default: "红色字体：核心因素"}
+
+  - id: center-source-model
+    name: 中心-辐射模型页（多变体）
+    source_examples: ["2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p17", "4月零售条线会议材料-零售客户拓客经营汇报.pptx:p36"]
+    when: "一个核心理念/结果居中、向四周连接业务模块，按结构选 variant：two-domain 用于核心理念居中连接左右两个业务域（如财富管理/零售贷款）；three-source 用于总行/公私联动/私私融合等2-3个资源盘点共同形成分行经营图谱。"
+    slots:
+      - {name: variant, type: enum, required: true, values: [two-domain, three-source], description: "模型结构"}
+      - {name: title_prefix, type: text, required: false, description: "two-domain 用"}
+      - {name: title_suffix, type: text, required: false, description: "two-domain 用"}
+      - {name: title, type: text, required: false, description: "three-source 页标题"}
+      - {name: logo, type: image, required: false, description: "three-source 用"}
+      - {name: lead, type: text, required: true}
+      - {name: center_label, type: text, required: true}
+      - {name: left_domain, type: object, required: false, description: "two-domain 左侧业务域和驱动因子"}
+      - {name: right_domain, type: object, required: false, description: "two-domain 右侧业务域和驱动因子"}
+      - {name: support_labels, type: list, required: false, description: "two-domain 底部标签"}
+      - {name: source_blocks, type: list, required: false, min_items: 2, max_items: 3, description: "three-source 资源盘点块"}
+
+  - id: three-ring-operating-system
+    name: 三环经营体系页
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p34"]
+    when: "展示核心环、内环、外环等三层客群经营定位、目标和动作。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: lead, type: text, required: true}
+      - {name: rings, type: list, required: true, min_items: 3, max_items: 3, description: "每项含 name/scale/positioning/target/actions"}
+
+  - id: industry-segment-analysis
+    name: 行业客群分层分析
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p33"]
+    when: "按行业或客群类型划分规模型、潜力型、稳定型、民生型，并说明客群特征和服务需求。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: lead, type: text, required: true}
+      - {name: chart, type: chart, required: false}
+      - {name: segments, type: list, required: true, min_items: 3, max_items: 5}
+
+  - id: radial-metric-map
+    name: 中心指标-环形图谱（多变体）
+    source_slides: [12, 35]
+    when: "中心放核心指标/排名、四周环形排布节点，按内容选 variant：special-action 用于多项专项行动完成率/冠军/总排名总览；product-shelf 用于产品类型、准入方向、产品货架补强，中心放产品总数/目标。"
+    slots:
+      - {name: variant, type: enum, required: true, values: [special-action, product-shelf], description: "图谱内容"}
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: intro, type: text, required: false, description: "special-action 引言"}
+      - {name: center_label, type: text, required: false, description: "special-action 中心排名/结果"}
+      - {name: central_metric, type: text, required: false, description: "product-shelf 中心数字"}
+      - {name: nodes, type: list, required: false, min_items: 5, max_items: 7, description: "special-action 节点，含 label/value/icon/status"}
+      - {name: categories, type: list, required: false, description: "product-shelf 产品类别计数"}
+      - {name: directions, type: list, required: false, max_items: 6, description: "product-shelf 准入方向"}
+
+  - id: population-funnel-map
+    name: 客群空间/漏斗地图
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p14"]
+    when: "展示全量客户、域内/域外、重点经营/较难经营/很难经营等客群分层和市场空间。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: headline, type: text, required: true}
+      - {name: segments, type: list, required: true, description: "层级/区域/客户数/说明"}
+      - {name: conversion_note, type: text, required: false}
+      - {name: note, type: text, required: false}
+
+  - id: goal-ladder
+    name: 目标阶梯/增长路线
+    source_slides: [34]
+    when: "展示从历史规模到当前规模再到目标规模的递进路径。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: milestones, type: list, required: true, min_items: 3, max_items: 5}
+      - {name: target_callout, type: text, required: true}
+      - {name: note, type: text, required: false}
+
+  - id: pension-strategy-map
+    name: 养老金融策略地图
+    source_examples: ["2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p48"]
+    when: "展示养老金融扩面提质、账户管理转型、B/G/C端协同、渠道/生态/品牌/队伍体系建设。"
+    slots:
+      - {name: title, type: text, required: true}
+      - {name: strategic_goal, type: text, required: true}
+      - {name: left_strategy, type: object, required: true}
+      - {name: right_system, type: object, required: true}
+      - {name: target_groups, type: list, required: false}
+      - {name: workstreams, type: list, required: true, min_items: 4, max_items: 6}
+
+  - id: showcase-grid
+    name: 卡片展示网格（多变体）
+    source_slides: [46]
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p41", "2026年旺季零售金融板块经营点评与下阶段工作部署.pptx:p46"]
+    when: "一组卡片网格展示，按内容选 variant：tool-package 用于营销指引/手册/案例/产品服务手册等标准化工具包；scenario-case 用于智慧餐厅/校园/党建/账户监管等场景金融案例。"
+    slots:
+      - {name: variant, type: enum, required: true, values: [tool-package, scenario-case], description: "卡片内容类型"}
+      - {name: logo, type: image, required: false, description: "tool-package 用"}
+      - {name: title, type: text, required: true}
+      - {name: lead, type: text, required: false, description: "tool-package 关键信息"}
+      - {name: strategy_claim, type: text, required: false, description: "scenario-case 核心策略句"}
+      - {name: tools, type: list, required: false, min_items: 4, max_items: 7, description: "tool-package：每项含 name/description/cover_image"}
+      - {name: cases, type: list, required: false, min_items: 4, max_items: 8, description: "scenario-case：每项含 icon/title/body/result"}
+      - {name: category_labels, type: list, required: false, description: "scenario-case 标签"}
+
+  - id: screenshot-system-dashboard
+    name: 系统截图说明页
+    source_examples: ["4月零售条线会议材料-零售客户拓客经营汇报.pptx:p40"]
+    when: "介绍客户画像、营销大脑、商机流转等数字化系统，左侧或中部放截图，旁边说明功能亮点。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: lead, type: text, required: true}
+      - {name: screenshots, type: image_list, required: true, min_items: 1, max_items: 3}
+      - {name: feature_blocks, type: list, required: true, min_items: 2, max_items: 4}
+
+  - id: process-plus-poster
+    name: 流程图加宣传图
+    source_slides: [36]
+    when: "左侧展示业务流程/产品策略，右侧放宣传海报、产品图或物料图。"
+    slots:
+      - {name: logo, type: image, required: true}
+      - {name: title, type: text, required: true}
+      - {name: process_title, type: text, required: true}
+      - {name: process_blocks, type: list, required: true, min_items: 2, max_items: 4}
+      - {name: poster_image, type: image, required: true}
+
+  - id: thanks-simple
+    name: 结束页
+    source_slides: [66]
+    when: "最后一页。简洁显示感谢语。"
+    position: last
+    max_per_deck: 1
+    slots:
+      - {name: logo, type: image, required: false}
+      - {name: thanks_text, type: text, required: true, default: "谢谢观看"}
+
+selection_rules:
+  - "第一页用 cover：经营例会用 variant=red-ribbon，管理层点评用 variant=photo-split，宣导/综合经营思路汇报用 variant=red-gold。最后一页使用 thanks-simple。"
+  - "目录或章节切换用 agenda（variant=highlight 或 brand-block），当前章节红色其余深灰；真正的章节开头用 section-divider-redline。"
+  - "经营回顾页优先使用 kpi-chart-row（并列趋势图用 variant=chart-row，单专项复盘用 variant=metric-band）、kpi-progress-bars、table-with-chart-note。"
+  - "趋势+同业对标使用 trend-peer-benchmark；利润归因使用 financial-waterfall；客户核心指标分组对比使用 metric-card-matrix。"
+  - "业务经营导向、财务口径、创利逻辑等战略分析页，优先使用 financial-model-flow、strategy-cards(marker=factor-cards) 或 center-source-model(variant=two-domain)。"
+  - "含有排名、任务分配、指标体系、荣誉榜时使用 full-table；若需要右侧解释用 table-analysis-split(variant=generic)；分行逐户/逐机构诊断用 table-analysis-split(variant=branch-diagnostic)。"
+  - "客群空间和层级拆解使用 population-funnel-map。"
+  - "专项行动总览使用 radial-metric-map(variant=special-action)；产品货架/准入方向使用 radial-metric-map(variant=product-shelf)；单专项复盘使用 kpi-chart-row(variant=metric-band)。"
+  - "下阶段部署中，目标分解使用 target-allocation-table；策略动作使用 strategy-cards，按 marker 选择：4方向用 number、A-E五条用 letter、三类支撑用 pillar、重点工作用 icon。"
+  - "公私联动、私私融合、客户经营体系类内容使用 dual-model-table、three-ring-operating-system、industry-segment-analysis 或 center-source-model(variant=three-source)。"
+  - "活动规则、资源奖励、买单机制使用 resource-rules 或 campaign-step-line。"
+  - "如果页面存在产品宣传图、海报或APP截图，优先使用 process-plus-poster 或 screenshot-system-dashboard；若展示多份工具手册用 showcase-grid(variant=tool-package)。"
+  - "场景金融案例使用 showcase-grid(variant=scenario-case)；养老金融专项部署使用 pension-strategy-map。"
+  - "避免连续3页都是 full-table；表格页后应穿插图表页或策略卡页。"
+  - "每页正文段落不超过5条，表格不超过18行；超过则拆成多页。"
+  - "重点数字、冠军、目标值、未达标项必须标红；普通对比值使用黑/灰/蓝。"
+
+quality_rules:
+  - "所有页面保留右上角 logo，封面除外可使用左上 logo。"
+  - "标题统一放在左上，格式为“（一）业务主题”或“1、子主题”。"
+  - "红色只用于重点结论、最新期数据、标题强调和主视觉，不整页滥用。"
+  - "表格表头使用红底白字或黑线白底；荣誉榜前三名标红。"
+  - "图表中最新期/重点项使用红色，历史或对比项使用蓝色/灰色。"
+  - "注释放左下或表格下方，字号小于正文。"
+  - "生成前检查槽位是否完整；生成后检查文本溢出、表格拥挤、logo遮挡。"
